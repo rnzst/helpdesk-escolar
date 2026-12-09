@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS helpdesk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE helpdesk;
+CREATE DATABASE IF NOT EXISTS helpdesk_escolar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE helpdesk_escolar;
 
 CREATE TABLE IF NOT EXISTS chamados (
  id INT AUTO_INCREMENT PRIMARY KEY,
