@@ -1,0 +1,64 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nanz3cz/helpdesk-escolar:latest
+    container_name: helpdesk_web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: helpdesk_escolar
+      DB_USER: helpdesk_user
+      DB_PASSWORD: helpdesk_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - helpdesk_net
+
+  db:
+    image: mysql:8.0
+    container_name: helpdesk_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: helpdesk_escolar
+      MYSQL_USER: helpdesk_user
+      MYSQL_PASSWORD: helpdesk_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./banco/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - helpdesk_net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: helpdesk_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: helpdesk_user
+      PMA_PASSWORD: helpdesk_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - helpdesk_net
+
+networks:
+  helpdesk_net:
+    driver: bridge
+
+volumes:
+  mysql_data:
